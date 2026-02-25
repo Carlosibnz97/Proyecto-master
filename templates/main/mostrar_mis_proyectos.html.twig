@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mis Proyectos{% endblock %}
+
+{% block body %}
+
+    {% if is_granted('ROLE_ADMIN') %}
+
+        <div class="section-header">
+            <h1><i class="fas fa-folder-open me-2"></i>Mis Proyectos</h1>
+            <p>Administra y edita los proyectos que has creado</p>
+        </div>
+
+        <div class="row g-4">
+            {% for Proyectos in proyectos %}
+                <div class="col-lg-6">
+                    <div class="project-card">
+                        <a href="{{ path('app_administrar_mis_proyectos', {'id': Proyectos.id}) }}">
+                            <img class="card-img-top"
+                                 src="{{ asset('uploads/'~Proyectos.imagen) }}"
+                                 alt="Imagen del proyecto {{ Proyectos.nombre }}"/>
+                        </a>
+                        <div class="card-body">
+                            <h2 class="card-title">{{ Proyectos.nombre }}</h2>
+                            <p class="card-text">{{ Proyectos.resumen }}</p>
+                            <a class="btn-more"
+                               href="{{ path('app_administrar_mis_proyectos', {'id': Proyectos.id}) }}">
+                                <i class="fas fa-edit me-1"></i> Editar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="form-page-card text-center">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-lock me-2" style="color:var(--c-accent);"></i>Sin permisos
+            </h1>
+            <p style="color:var(--c-text-secondary);">Todavía no tienes permisos para crear tus proyectos.</p>
+            <a href="{{ path('app_solicitar_permisos') }}" class="btn-custom mt-2">Solicitar permisos</a>
+        </div>
+    {% endif %}
+
+{% endblock %}

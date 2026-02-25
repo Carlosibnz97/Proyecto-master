@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Contacto
+{% endblock %}
+
+{% block body %}
+
+    {% if is_granted('ROLE_USER') %}
+
+        {% for message in app.flashes('notification') %}
+            <div class="alert alert-info alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
+        <div class="form-page-card">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-envelope me-2" style="color:var(--c-primary);"></i>Contacte con el administrador
+            </h1>
+            <p style="color:var(--c-text-muted); margin-bottom:1.5rem;">
+                Envíe un mensaje para solicitar permisos o resolver cualquier duda.
+            </p>
+            {{ form_start(ContactoType) }}
+            <div class="row">
+                <div class="col-md-12 my-2">
+                    {{ form_label(ContactoType.Mensaje, 'Mensaje de contacto') }}
+                    {{ form_widget(ContactoType.Mensaje, {'attr': {'class': 'form-control', 'placeholder': 'Escriba la razón por la que desea permisos para poder crear sus propios proyectos', 'rows': '5'}}) }}
+                    {{ form_errors(ContactoType.Mensaje) }}
+                </div>
+            </div>
+            {{ form_end(ContactoType) }}
+        </div>
+
+    {% else %}
+        <div class="form-page-card text-center">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-envelope me-2" style="color:var(--c-primary);"></i>Contacto
+            </h1>
+            <p style="color:var(--c-text-secondary);">Para poder contactar con el administrador debe estar registrado en la aplicación.</p>
+            <p style="color:var(--c-text-secondary);">Si ya está registrado, inicie sesión. Si no, regístrese.</p>
+            <div class="d-flex gap-2 justify-content-center mt-3">
+                <a href="{{ path('app_login') }}" class="btn-custom-outline">Iniciar sesión</a>
+                <a href="{{ path('app_register') }}" class="btn-custom">Registrarse</a>
+            </div>
+        </div>
+    {% endif %}
+
+{% endblock %}

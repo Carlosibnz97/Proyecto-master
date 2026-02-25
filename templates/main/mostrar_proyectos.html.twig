@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Proyectos — Benetfico
+{% endblock %}
+
+{% block body %}
+    {# ── Section Header ────────────────────────────────────── #}
+    <div class="section-header">
+        <span class="hero-badge">🌍 Crowdfunding solidario</span>
+        <h1><i class="fas fa-hands-helping me-2"></i>Nuestros Proyectos</h1>
+        <p>Descubre proyectos verificados que necesitan tu apoyo y colabora en cualquiera de ellos</p>
+    </div>
+
+    {# ── Filter / Summary bar ─────────────────────────────── #}
+    <div class="projects-toolbar mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="projects-count">
+                <i class="fas fa-folder-open me-2" style="color:var(--c-primary);"></i>
+                <strong>{{ proyectos|length }}</strong> proyecto{{ proyectos|length != 1 ? 's' : '' }} disponible{{ proyectos|length != 1 ? 's' : '' }}
+            </div>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_crear_proyecto') }}" class="btn btn-custom">
+                    <i class="fas fa-plus-circle me-1"></i> Crear proyecto
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ── Project Grid ──────────────────────────────────────── #}
+    <div class="row g-4">
+        {% for Proyecto in proyectos %}
+            <div class="col-lg-6 col-xl-4">
+                <div class="project-card project-card-enhanced">
+                    <div class="project-card-img-wrapper">
+                        <a href="{{ path('app_mostrar_proyecto_id', {'id': Proyecto.id}) }}">
+                            <img class="card-img-top"
+                                 src="{{ asset('uploads/'~Proyecto.imagen) }}"
+                                 alt="Imagen del proyecto {{ Proyecto.nombre }}"/>
+                        </a>
+                        {# Progress overlay on image #}
+                        <div class="project-card-progress-overlay">
+                            <div class="progress-custom" style="margin:0; border-radius:0; height:5px;">
+                                <div class="progress-custom-bar"
+                                     style="width: {{ Proyecto.objetivo > 0 ? (Proyecto.recaudado * 100 / Proyecto.objetivo) : 0 }}%"></div>
+                            </div>
+                        </div>
+                        {# Percentage badge #}
+                        <span class="project-card-badge">
+                            {{ Proyecto.objetivo > 0 ? (Proyecto.recaudado * 100 // Proyecto.objetivo) : 0 }}%
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta">
+                            <i class="fas fa-user-circle me-1" style="color:var(--c-primary);"></i>
+                            {{ Proyecto.creador.nombre }} {{ Proyecto.creador.apellidos }}
+                        </div>
+                        <h5 class="card-title">{{ Proyecto.nombre }}</h5>
+                        <p class="card-text">{{ Proyecto.resumen|length > 120 ? Proyecto.resumen|slice(0,120) ~ '…' : Proyecto.resumen }}</p>
+
+                        <div class="project-card-stats">
+                            <div class="project-card-stat">
+                                <span class="project-card-stat-label">Recaudado</span>
+                                <span class="project-card-stat-value">{{ Proyecto.recaudado }}€</span>
+                            </div>
+                            <div class="project-card-stat">
+                                <span class="project-card-stat-label">Objetivo</span>
+                                <span class="project-card-stat-value">{{ Proyecto.objetivo }}€</span>
+                            </div>
+                        </div>
+
+                        <a class="btn-more mt-3"
+                           href="{{ path('app_mostrar_proyecto_id', {'id': Proyecto.id}) }}">
+                            Ver proyecto <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12">
+                <div class="empty-state text-center py-5">
+                    <div style="font-size:4rem; margin-bottom:1rem;">📭</div>
+                    <h3 style="font-weight:700;">Aún no hay proyectos</h3>
+                    <p style="color:var(--c-text-muted); max-width:400px; margin:0 auto 1.5rem;">
+                        Sé el primero en crear un proyecto y empezar a recaudar fondos para tu causa.
+                    </p>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('app_crear_proyecto') }}" class="btn btn-custom">
+                            <i class="fas fa-plus-circle me-1"></i> Crear mi primer proyecto
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

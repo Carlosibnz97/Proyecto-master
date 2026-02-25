@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar usuario{% endblock %}
+
+{% block body %}
+    {% for usuario in usuario %}
+        {% if usuario == app.user or is_granted("ROLE_SUPER_ADMIN") %}
+
+            <div class="form-page-card">
+                <h1 style="font-weight:800;">
+                    <i class="fas fa-user-edit me-2" style="color:var(--c-primary);"></i>Editar perfil
+                </h1>
+                <p style="color:var(--c-text-muted); margin-bottom:1.5rem;">
+                    Actualiza tu información personal.
+                </p>
+
+                {{ form_start(UsuarioType) }}
+                <div class="row">
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Nombre, 'Nombre') }}
+                        {{ form_widget(UsuarioType.Nombre, {'attr': {'class': 'form-control', 'placeholder': 'Tu nombre'}}) }}
+                        {{ form_errors(UsuarioType.Nombre) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Apellidos, 'Apellidos') }}
+                        {{ form_widget(UsuarioType.Apellidos, {'attr': {'class': 'form-control', 'placeholder': 'Tus apellidos'}}) }}
+                        {{ form_errors(UsuarioType.Apellidos) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Fecha_nacimiento, 'Fecha de nacimiento') }}
+                        {{ form_widget(UsuarioType.Fecha_nacimiento, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(UsuarioType.Fecha_nacimiento) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Telefono, 'Teléfono') }}
+                        {{ form_widget(UsuarioType.Telefono, {'attr': {'class': 'form-control', 'placeholder': 'Número de teléfono'}}) }}
+                        {{ form_errors(UsuarioType.Telefono) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Direccion, 'Dirección') }}
+                        {{ form_widget(UsuarioType.Direccion, {'attr': {'class': 'form-control', 'placeholder': 'Tu dirección'}}) }}
+                        {{ form_errors(UsuarioType.Direccion) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Codigo_postal, 'Código postal') }}
+                        {{ form_widget(UsuarioType.Codigo_postal, {'attr': {'class': 'form-control', 'placeholder': 'Código postal'}}) }}
+                        {{ form_errors(UsuarioType.Codigo_postal) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.provincia, 'Provincia') }}
+                        {{ form_widget(UsuarioType.provincia, {'attr': {'class': 'form-control', 'placeholder': 'Provincia'}}) }}
+                        {{ form_errors(UsuarioType.provincia) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(UsuarioType.Comunidad, 'Comunidad') }}
+                        {{ form_widget(UsuarioType.Comunidad, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(UsuarioType.Comunidad) }}
+                    </div>
+                </div>
+                {{ form_end(UsuarioType) }}
+            </div>
+
+        {% else %}
+            <div class="form-page-card text-center">
+                <h1 style="font-weight:800;">
+                    <i class="fas fa-lock me-2" style="color:var(--c-accent);"></i>Sin permisos
+                </h1>
+                <p style="color:var(--c-text-secondary);">No tienes permisos para editar este usuario.</p>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

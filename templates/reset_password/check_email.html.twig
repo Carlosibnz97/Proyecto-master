@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Email enviado{% endblock %}
+
+{% block body %}
+    <div class="auth-card text-center">
+        <div class="mb-3" style="font-size:3rem;">📬</div>
+        <h2 style="font-weight:800;">¡Email enviado!</h2>
+        <p style="color:var(--c-text-secondary);">
+            Si su cuenta coincide con la dirección de correo electrónico proporcionada, recibirá un correo electrónico con un enlace para restablecer su contraseña.
+        </p>
+        <p style="color:var(--c-text-muted); font-size:.9rem;">
+            El enlace caducará en {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        </p>
+        <p style="color:var(--c-text-muted); font-size:.85rem;">
+            Si no recibe el email, compruebe su carpeta de spam o
+            <a href="{{ path('app_forgot_password_request') }}">inténtelo otra vez</a>.
+        </p>
+    </div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Crear Proyecto{% endblock %}
+
+{% block body %}
+
+    {% if is_granted('ROLE_ADMIN') %}
+
+        <div class="form-page-card">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-plus-circle me-2" style="color:var(--c-primary);"></i>Crear proyecto
+            </h1>
+            <p style="color:var(--c-text-muted); margin-bottom:1.5rem;">
+                Completa el formulario para publicar un nuevo proyecto benéfico.
+            </p>
+            {{ form_start(ProyectosType) }}
+            <div class="row">
+                <div class="col-md-6 my-2">
+                    {{ form_label(ProyectosType.Nombre, 'Nombre del proyecto') }}
+                    {{ form_widget(ProyectosType.Nombre, {'attr': {'class': 'form-control', 'placeholder': 'Título'}}) }}
+                    {{ form_errors(ProyectosType.Nombre) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(ProyectosType.Resumen, 'Resumen del proyecto') }}
+                    {{ form_widget(ProyectosType.Resumen, {'attr': {'class': 'form-control', 'placeholder': 'Resumen'}}) }}
+                    {{ form_errors(ProyectosType.Resumen) }}
+                </div>
+                <div class="col-md-12 my-2">
+                    {{ form_label(ProyectosType.Descripcion, 'Descripción del proyecto') }}
+                    {{ form_widget(ProyectosType.Descripcion, {'attr': {'class': 'form-control', 'placeholder': 'Descripción detallada', 'rows': '5'}}) }}
+                    {{ form_errors(ProyectosType.Descripcion) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(ProyectosType.Imagen, 'Imagen principal') }}
+                    {{ form_widget(ProyectosType.Imagen, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(ProyectosType.Imagen) }}
+                </div>
+                <div class="col-md-3 my-2">
+                    {{ form_label(ProyectosType.fecha_fin, 'Fecha finalización') }}
+                    {{ form_widget(ProyectosType.fecha_fin, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(ProyectosType.fecha_fin) }}
+                </div>
+                <div class="col-md-3 my-2">
+                    {{ form_label(ProyectosType.objetivo, 'Objetivo (€)') }}
+                    {{ form_widget(ProyectosType.objetivo, {'attr': {'class': 'form-control', 'placeholder': 'Cantidad objetivo'}}) }}
+                    {{ form_errors(ProyectosType.objetivo) }}
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn-custom py-2 px-4" style="font-size:1rem;">
+                        <i class="fas fa-rocket me-1"></i> Crear proyecto
+                    </button>
+                </div>
+                {{ form_end(ProyectosType) }}
+            </div>
+        </div>
+
+    {% elseif is_granted('ROLE_USER') %}
+        <div class="form-page-card text-center">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-plus-circle me-2" style="color:var(--c-primary);"></i>Crear proyecto
+            </h1>
+            <p style="color:var(--c-text-secondary);">Debes solicitar permisos al administrador para crear un proyecto.</p>
+            <a href="{{ path('app_solicitar_permisos') }}" class="btn-custom mt-2">Solicitar permisos</a>
+        </div>
+    {% else %}
+        <div class="form-page-card text-center">
+            <h1 style="font-weight:800;">
+                <i class="fas fa-plus-circle me-2" style="color:var(--c-primary);"></i>Crear proyecto
+            </h1>
+            <p style="color:var(--c-text-secondary);">Debes estar logueado y solicitar permisos para crear un proyecto.</p>
+            <div class="d-flex gap-2 justify-content-center mt-3">
+                <a href="{{ path('app_login') }}" class="btn-custom-outline">Iniciar sesión</a>
+                <a href="{{ path('app_register') }}" class="btn-custom">Registrarse</a>
+            </div>
+        </div>
+    {% endif %}
+
+{% endblock %}

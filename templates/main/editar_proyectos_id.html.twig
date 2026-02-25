@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    <title>Proyecto</title>
+{% endblock %}
+
+{% block body %}
+    {% for Proyecto in proyectos %}
+        {% if Proyecto.creador == app.user %}
+            <h1>{{ Proyecto.nombre }}</h1>
+
+
+        {% else %}
+        <h1>No tienes acceso al proyecto</h1>
+        {% endif %}
+
+    {% endfor %}
+{% endblock %}
+
+
+

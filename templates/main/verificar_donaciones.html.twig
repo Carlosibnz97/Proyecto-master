@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pago donación{% endblock %}
+
+{% block body %}
+
+    <div class="auth-card" style="max-width:600px;">
+        <div class="text-center mb-4">
+            <h2><i class="fas fa-credit-card me-2" style="color:var(--c-primary);"></i>Detalles de pago</h2>
+            <p style="color:var(--c-text-muted);">Confirma los datos de tu donación para completar la transacción.</p>
+            <div style="margin-bottom:1rem;">
+                <img class="img-fluid" style="max-width:220px;" src="https://i.imgur.com/gIMFDbp.png"
+                     alt="Logo tarjetas de credito visa, mastercard, discover y american express">
+            </div>
+        </div>
+
+        {% for donacion in donaciones %}
+            <div class="detail-sidebar mb-3" style="position:static;">
+                <div class="detail-stat">
+                    <span class="detail-stat-label"><i class="fas fa-donate me-2"></i>Cantidad</span>
+                    <span class="detail-stat-value">{{ donacion.cantidad }} €</span>
+                </div>
+                <div class="detail-stat">
+                    <span class="detail-stat-label"><i class="fas fa-project-diagram me-2"></i>Proyecto</span>
+                    <span class="detail-stat-value" style="font-size:.95rem;">{{ donacion.destino.nombre }}</span>
+                </div>
+            </div>
+        {% endfor %}
+
+        {{ form_start(PagoType) }}
+        {{ form_widget(PagoType) }}
+        <button type="submit" class="btn-custom w-100 py-2 mt-3" style="font-size:1rem;">
+            <i class="fas fa-lock me-1"></i> Confirmar pago
+        </button>
+        {{ form_end(PagoType) }}
+    </div>
+
+{% endblock %}

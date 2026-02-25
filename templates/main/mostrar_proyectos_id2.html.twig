@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Detalles
+{% endblock %}
+
+{% block body %}
+    {% for proyecto in proyectos %}
+
+        <div class="container my-4">
+            <div class="my-2 d-flex justify-content-center">
+                <h1>{{ proyecto.nombre }}</h1>
+            </div>
+            <div class="my-2 d-flex justify-content-center">
+                <h5>{{ proyecto.resumen }}</h5>
+            </div>
+            <div class="row">
+                <div class="col-sm-12 col-lg-7">
+                    <img class="bordes img-fluid mt-2" src="{{ asset('uploads/'~proyecto.imagen) }}"
+                         alt="Generic placeholder image">
+                    <p>{{ proyecto.descripcion }}</p>
+                </div>
+                <div class="col-sm-12 col-lg-5">
+                    <div class="progress" role="progressbar" aria-label="Porcentaje conseguido del proyecto"
+                         aria-valuenow="{{ proyecto.recaudado * 100 / proyecto.objetivo }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                        <div class="progress-bar bg-success"
+                             style="{{ proyecto.recaudado * 100 / proyecto.objetivo }}"></div>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h1>Creado por</h1>
+                        <h2>{{ proyecto.creador.nombre }} {{ proyecto.creador.apellidos }}</h2>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h1>Objetivo</h1>
+                        <h2>{{ proyecto.objetivo }} €</h2>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h1>Recaudado</h1>
+                        <h2>{{ proyecto.recaudado }} €</h2>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h1>Dias restantes</h1>
+                        {% set diferencia = proyecto.fechaFin.diff(date('now')) %}
+                        {% set diasRestantes = diferencia.days %}
+                        {% if diasRestantes == 1 %}
+                            <h2>1 día</h2>
+                        {% else %}
+                            <h2>{{ diasRestantes }} días</h2>
+                        {% endif %}
+                    </div>
+                    <hr>
+                    <div class="overflow-auto comment_size">
+                        <h1 class="d-flex justify-content-center headline-large on-background-text">Comentarios</h1>
+                        <hr>
+                        {% for comentario in comentarios %}
+                            {% if comentario.proyectoDestino.id == proyecto.id and comentario.verificado %}
+                                <div>
+                                    <h5>{{ comentario.autor.nombre }}</h5>
+                                    <p>{{ comentario.texto }}</p>
+                                </div>
+                                <hr>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if is_granted('ROLE_USER') %}
+            <div class="row">
+                <div class="col-6">
+                    {{ form_start(ComentariosType) }}
+                    {{ form_widget(ComentariosType.texto) }}
+                    <button class="btn btn-outline-dark mt-2" type="submit">Comentar
+                    </button>
+                    {{ form_end(ComentariosType) }}
+                </div>
+                <div class="col-6">
+                    {{ form_start(DonacionesType) }}
+                    {{ form_widget(DonacionesType.Cantidad) }}
+                    <button class="btn btn-outline-dark mt-2" type="submit">Realizar donación
+                    </button>
+                    {{ form_end(DonacionesType) }}
+                </div>
+            </div>
+        {% endif %}
+        <hr>
+    {% endfor %}
+{% endblock %}
+
+
+

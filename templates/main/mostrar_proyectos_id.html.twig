@@ -1,0 +1,210 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ proyectos[0].nombre ?? 'Detalles' }} — Benetfico
+{% endblock %}
+
+{% block body %}
+    {% for proyecto in proyectos %}
+
+        {# ── Flash messages ──────────────────────────────────── #}
+        {% for message in app.flashes('notification') %}
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
+        {# ── Breadcrumb ──────────────────────────────────────── #}
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent; padding:0; margin:0;">
+                <li class="breadcrumb-item"><a href="{{ path('app_index') }}"><i class="fas fa-home me-1"></i>Inicio</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_mostrar_proyecto') }}">Proyectos</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ proyecto.nombre }}</li>
+            </ol>
+        </nav>
+
+        <div class="project-detail">
+            <div class="row g-4">
+                {# ── Left column: article ──────────────────── #}
+                <div class="col-lg-7">
+                    <article>
+                        {# Header #}
+                        <header class="project-detail-header mb-4">
+                            <h1 class="project-detail-title">{{ proyecto.nombre }}</h1>
+                            <div class="project-detail-meta">
+                                <span>
+                                    <i class="fas fa-user-circle me-1" style="color:var(--c-primary);"></i>
+                                    {{ proyecto.creador.nombre }} {{ proyecto.creador.apellidos ?? '' }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    {% set diferencia = proyecto.fechaFin.diff(date('now')) %}
+                                    {% set diasRestantes = diferencia.days %}
+                                    {% if diasRestantes == 0 %}
+                                        Finaliza hoy
+                                    {% elseif diasRestantes == 1 %}
+                                        1 día restante
+                                    {% else %}
+                                        {{ diasRestantes }} días restantes
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </header>
+
+                        {# Image #}
+                        <figure class="project-detail-image mb-4">
+                            <img class="img-fluid"
+                                 src="{{ asset('uploads/'~proyecto.imagen) }}"
+                                 alt="Imagen del proyecto {{ proyecto.nombre }}"/>
+                        </figure>
+
+                        {# Content #}
+                        <section class="project-detail-content mb-4">
+                            <h3 class="project-detail-section-title">
+                                <i class="fas fa-align-left me-2"></i>Resumen
+                            </h3>
+                            <p class="project-detail-summary">{{ proyecto.resumen }}</p>
+
+                            <h3 class="project-detail-section-title mt-4">
+                                <i class="fas fa-file-alt me-2"></i>Descripción completa
+                            </h3>
+                            <div class="project-detail-description">
+                                {{ proyecto.descripcion|nl2br }}
+                            </div>
+                        </section>
+                    </article>
+                </div>
+
+                {# ── Right column: sidebar ─────────────────── #}
+                <div class="col-lg-5">
+                    <div class="detail-sidebar">
+                        {# Progress header #}
+                        <div class="detail-progress-header">
+                            <div class="detail-progress-amount">
+                                <span class="detail-progress-raised">{{ proyecto.recaudado }}€</span>
+                                <span class="detail-progress-of">recaudados de {{ proyecto.objetivo }}€</span>
+                            </div>
+                            <div class="detail-progress-percent">
+                                {{ proyecto.objetivo > 0 ? (proyecto.recaudado * 100 // proyecto.objetivo) : 0 }}%
+                            </div>
+                        </div>
+
+                        {# Progress bar #}
+                        <div class="progress-custom mb-3" style="height:12px;">
+                            <div class="progress-custom-bar"
+                                 style="width: {{ proyecto.objetivo > 0 ? (proyecto.recaudado * 100 / proyecto.objetivo) : 0 }}%"></div>
+                        </div>
+
+                        {# Stats grid #}
+                        <div class="detail-stats-grid">
+                            <div class="detail-stat-mini">
+                                <i class="fas fa-bullseye"></i>
+                                <div>
+                                    <span class="detail-stat-mini-value">{{ proyecto.objetivo }}€</span>
+                                    <span class="detail-stat-mini-label">Objetivo</span>
+                                </div>
+                            </div>
+                            <div class="detail-stat-mini">
+                                <i class="fas fa-hand-holding-heart"></i>
+                                <div>
+                                    <span class="detail-stat-mini-value">{{ proyecto.recaudado }}€</span>
+                                    <span class="detail-stat-mini-label">Recaudado</span>
+                                </div>
+                            </div>
+                            <div class="detail-stat-mini">
+                                <i class="fas fa-clock"></i>
+                                <div>
+                                    <span class="detail-stat-mini-value">
+                                        {% if diasRestantes == 1 %}1 día{% else %}{{ diasRestantes }} días{% endif %}
+                                    </span>
+                                    <span class="detail-stat-mini-label">Restantes</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Donation form (prominent placement) #}
+                        {% if is_granted('ROLE_USER') %}
+                            <div class="detail-donate-section">
+                                <h6 class="detail-donate-title">
+                                    <i class="fas fa-heart me-1" style="color:var(--c-accent);"></i>
+                                    Apoya este proyecto
+                                </h6>
+                                {{ form_start(DonacionesType) }}
+                                <div class="input-group mb-2">
+                                    {{ form_widget(DonacionesType.cantidad, {'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': 'Cantidad',
+                                        'style': 'font-size:1.1rem; font-weight:600;'
+                                    }}) }}
+                                    <span class="input-group-text" style="font-weight:700; color:var(--c-primary);">€</span>
+                                </div>
+                                {{ form_errors(DonacionesType.cantidad) }}
+                                <button class="btn btn-custom w-100" type="submit" style="font-size:1rem;">
+                                    <i class="fas fa-donate me-1"></i> Donar ahora
+                                </button>
+                                {{ form_end(DonacionesType) }}
+                            </div>
+                        {% else %}
+                            <div class="detail-donate-section text-center">
+                                <p style="color:var(--c-text-muted); margin-bottom:.75rem;">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Inicia sesión para donar
+                                </p>
+                                <a href="{{ path('app_login') }}" class="btn btn-custom-outline w-100">
+                                    Iniciar sesión
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {# Comments #}
+                        <div class="detail-comments-section">
+                            <h5 class="detail-comments-title">
+                                <i class="fas fa-comments me-2"></i>Comentarios
+                            </h5>
+                            <div class="detail-comments-list">
+                                {% set hasComments = false %}
+                                {% for comentario in comentarios %}
+                                    {% if comentario.proyectoDestino.id == proyecto.id and comentario.verificado %}
+                                        {% set hasComments = true %}
+                                        <div class="comment-box">
+                                            <div class="comment-header">
+                                                <div class="comment-author">
+                                                    <i class="fas fa-user-circle me-1" style="color:var(--c-primary);"></i>
+                                                    {{ comentario.autor.nombre }}
+                                                </div>
+                                            </div>
+                                            <div class="comment-text">{{ comentario.texto }}</div>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                                {% if not hasComments %}
+                                    <div class="text-center py-3" style="color:var(--c-text-muted);">
+                                        <i class="fas fa-comment-slash" style="font-size:1.5rem; display:block; margin-bottom:.5rem;"></i>
+                                        Aún no hay comentarios. ¡Sé el primero!
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {# Comment form #}
+                            {% if is_granted('ROLE_USER') %}
+                                <div class="detail-comment-form">
+                                    {{ form_start(ComentariosType) }}
+                                    {{ form_widget(ComentariosType.texto, {'attr': {
+                                        'class': 'form-control',
+                                        'placeholder': 'Escribe tu comentario...',
+                                        'rows': '3'
+                                    }}) }}
+                                    <button class="btn btn-custom-outline btn-sm mt-2" type="submit">
+                                        <i class="fas fa-paper-plane me-1"></i> Comentar
+                                    </button>
+                                    {{ form_end(ComentariosType) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}

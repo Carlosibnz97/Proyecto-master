@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registro{% endblock %}
+
+{% block body %}
+
+    {% if app.user %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-check-circle me-2"></i>Ya estás registrado
+        </div>
+    {% else %}
+
+        {% for flash_error in app.flashes('verify_email_error') %}
+            <div class="alert alert-info" role="alert">{{ flash_error }}</div>
+        {% endfor %}
+
+        <div class="form-page-card">
+            <h1 style="font-weight:800; margin-bottom:1.5rem;">
+                <i class="fas fa-user-plus me-2" style="color:var(--c-primary);"></i>Regístrese
+            </h1>
+            {{ form_start(registrationForm) }}
+            <div class="row">
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.email, 'Correo electrónico') }}
+                    {{ form_widget(registrationForm.email, {'attr': {'class': 'form-control', 'placeholder': 'Correo@gmail.com'}}) }}
+                    {{ form_errors(registrationForm.email) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.plainPassword, 'Contraseña') }}
+                    {{ form_widget(registrationForm.plainPassword, {'attr': {'class': 'form-control', 'placeholder': 'Tu contraseña'}}) }}
+                    {{ form_errors(registrationForm.plainPassword) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.nombre, 'Nombre') }}
+                    {{ form_widget(registrationForm.nombre, {'attr': {'class': 'form-control', 'placeholder': 'Tu nombre'}}) }}
+                    {{ form_errors(registrationForm.nombre) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.apellidos, 'Apellidos') }}
+                    {{ form_widget(registrationForm.apellidos, {'attr': {'class': 'form-control', 'placeholder': 'Tus apellidos'}}) }}
+                    {{ form_errors(registrationForm.apellidos) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.fecha_nacimiento, 'Fecha de nacimiento') }}
+                    {{ form_widget(registrationForm.fecha_nacimiento, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(registrationForm.fecha_nacimiento) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.telefono, 'Teléfono') }}
+                    {{ form_widget(registrationForm.telefono, {'attr': {'class': 'form-control', 'placeholder': 'Tu número de teléfono'}}) }}
+                    {{ form_errors(registrationForm.telefono) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.direccion, 'Dirección') }}
+                    {{ form_widget(registrationForm.direccion, {'attr': {'class': 'form-control', 'placeholder': 'Tu dirección'}}) }}
+                    {{ form_errors(registrationForm.direccion) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.comunidad, 'Comunidad') }}
+                    {{ form_widget(registrationForm.comunidad, {'attr': {'class': 'form-select'}}) }}
+                    {{ form_errors(registrationForm.comunidad) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.provincia, 'Provincia') }}
+                    {{ form_widget(registrationForm.provincia, {'attr': {'class': 'form-control', 'placeholder': 'Tu provincia'}}) }}
+                    {{ form_errors(registrationForm.provincia) }}
+                </div>
+                <div class="col-md-6 my-2">
+                    {{ form_label(registrationForm.codigo_postal, 'Código postal') }}
+                    {{ form_widget(registrationForm.codigo_postal, {'attr': {'class': 'form-control', 'placeholder': 'Tu código postal'}}) }}
+                    {{ form_errors(registrationForm.codigo_postal) }}
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn-custom py-2 px-4" style="font-size:1rem;">
+                        <i class="fas fa-check me-1"></i> Crear cuenta
+                    </button>
+                </div>
+                {{ form_end(registrationForm) }}
+            </div>
+        </div>
+
+    {% endif %}
+
+{% endblock %}

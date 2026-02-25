@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administrar proyecto{% endblock %}
+
+{% block body %}
+    {% for Proyectos in proyectos %}
+        {% if Proyectos.creador == app.user %}
+
+            {% for message in app.flashes('notification') %}
+                <div class="alert alert-info alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+
+            {# ── Edit Form ──────────────────────────────── #}
+            <div class="form-page-card">
+                <h1 style="font-weight:800;">
+                    <i class="fas fa-edit me-2" style="color:var(--c-primary);"></i>Editar proyecto
+                </h1>
+                <p style="color:var(--c-text-muted); margin-bottom:1.5rem;">
+                    Modifica los datos de tu proyecto.
+                </p>
+                {{ form_start(ProyectosType) }}
+                <div class="row">
+                    <div class="col-md-6 my-2">
+                        {{ form_label(ProyectosType.Nombre, 'Nombre del proyecto') }}
+                        {{ form_widget(ProyectosType.Nombre, {'attr': {'class': 'form-control', 'placeholder': 'Título'}}) }}
+                        {{ form_errors(ProyectosType.Nombre) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(ProyectosType.Resumen, 'Resumen del proyecto') }}
+                        {{ form_widget(ProyectosType.Resumen, {'attr': {'class': 'form-control', 'placeholder': 'Resumen'}}) }}
+                        {{ form_errors(ProyectosType.Resumen) }}
+                    </div>
+                    <div class="col-md-12 my-2">
+                        {{ form_label(ProyectosType.Descripcion, 'Descripción del proyecto') }}
+                        {{ form_widget(ProyectosType.Descripcion, {'attr': {'class': 'form-control', 'placeholder': 'Descripción detallada', 'rows': '5'}}) }}
+                        {{ form_errors(ProyectosType.Descripcion) }}
+                    </div>
+                    <div class="col-md-6 my-2">
+                        {{ form_label(ProyectosType.Imagen, 'Imagen principal') }}
+                        {{ form_widget(ProyectosType.Imagen, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(ProyectosType.Imagen) }}
+                    </div>
+                    <div class="col-md-3 my-2">
+                        {{ form_label(ProyectosType.fecha_fin, 'Fecha finalización') }}
+                        {{ form_widget(ProyectosType.fecha_fin, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(ProyectosType.fecha_fin) }}
+                    </div>
+                    <div class="col-md-3 my-2">
+                        {{ form_label(ProyectosType.objetivo, 'Objetivo (€)') }}
+                        {{ form_widget(ProyectosType.objetivo, {'attr': {'class': 'form-control', 'placeholder': 'Cantidad objetivo'}}) }}
+                        {{ form_errors(ProyectosType.objetivo) }}
+                    </div>
+                    <div class="col-12 mt-3">
+                        <button type="submit" class="btn-custom py-2 px-4" style="font-size:1rem;">
+                            <i class="fas fa-save me-1"></i> Guardar cambios
+                        </button>
+                    </div>
+                    {{ form_end(ProyectosType) }}
+                </div>
+            </div>
+
+            {# ── Comments Moderation ────────────────────── #}
+            <div class="form-page-card">
+                <h2 style="font-weight:800;">
+                    <i class="fas fa-comments me-2" style="color:var(--c-primary);"></i>Comentarios
+                </h2>
+                <p style="color:var(--c-text-muted); margin-bottom:1rem;">
+                    Modera los comentarios de tu proyecto.
+                </p>
+
+                <div class="row g-3">
+                    {% for Comentarios in comentarios %}
+                        {% if Comentarios.proyectoDestino.id == Proyectos.id %}
+                            <div class="col-lg-6">
+                                <div style="background:var(--c-surface); border:1px solid var(--c-border); border-radius:var(--radius-md); padding:1rem; height:100%;">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <div>
+                                            <strong style="color:var(--c-text);">
+                                                <i class="fas fa-user-circle me-1" style="color:var(--c-primary);"></i>
+                                                {{ Comentarios.autor.nombre }}
+                                            </strong>
+                                        </div>
+                                        {% if Comentarios.verificado %}
+                                            <span style="background:var(--c-success); color:#fff; padding:.15rem .5rem; border-radius:var(--radius-pill); font-size:.7rem; font-weight:600;">
+                                                ✓ Verificado
+                                            </span>
+                                        {% else %}
+                                            <span style="background:var(--c-warning); color:#fff; padding:.15rem .5rem; border-radius:var(--radius-pill); font-size:.7rem; font-weight:600;">
+                                                Pendiente
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <p style="color:var(--c-text-secondary); font-size:.9rem; margin-bottom:.75rem;">{{ Comentarios.texto }}</p>
+                                    <div class="d-flex gap-2">
+                                        {% if Comentarios.verificado == false %}
+                                            <a href="{{ path('app_verificar_comentarios', {'id': Comentarios.id}) }}"
+                                               class="btn-custom" style="font-size:.8rem; padding:.3rem .8rem;">
+                                                <i class="fas fa-check me-1"></i>Verificar
+                                            </a>
+                                        {% endif %}
+                                        {% if Comentarios.verificado == true %}
+                                            <a href="{{ path('app_desverificar_comentarios', {'id': Comentarios.id}) }}"
+                                               class="btn-custom-outline" style="font-size:.8rem; padding:.3rem .8rem; color:var(--c-danger); border-color:var(--c-danger);">
+                                                <i class="fas fa-times me-1"></i>Desverificar
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+        {% else %}
+            <div class="form-page-card text-center">
+                <h1 style="font-weight:800;">
+                    <i class="fas fa-lock me-2" style="color:var(--c-accent);"></i>Sin permisos
+                </h1>
+                <p style="color:var(--c-text-secondary);">No tienes permisos para editar este proyecto.</p>
+            </div>
+        {% endif %}
+    {% endfor %}
+{% endblock %}

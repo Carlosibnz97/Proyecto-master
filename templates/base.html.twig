@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Bienvenidos!{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Benetfico — Plataforma solidaria de crowdfunding. Conectamos corazones solidarios con proyectos benéficos.">
+
+    {# Google Fonts: Inter #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    {# OpenDyslexic font for dyslexia accessibility #}
+    <link href="https://fonts.cdnfonts.com/css/opendyslexic" rel="stylesheet">
+
+    <link rel="shortcut icon" href="{{ asset('img/1.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-GLhlTQ8iRABdZLl6O3oVMWSktQOp6b7In1Zl3/Jr59b6EGGoI1aFkw7cmDA6j6gD" crossorigin="anonymous">
+
+    {% block stylesheets %}
+        {{ encore_entry_link_tags('app') }}
+    {% endblock %}
+
+    {# Apply saved theme immediately to prevent flash #}
+    <script>
+        (function(){
+            var t=localStorage.getItem('benetfico-theme');
+            if(t) document.documentElement.setAttribute('data-theme',t);
+            var fs=localStorage.getItem('benetfico-fontsize');
+            if(fs) document.documentElement.style.fontSize=fs+'%';
+            ['dyslexic','reduce-motion','highlight-links','reading-mode','reading-ruler'].forEach(function(k){
+                var v=localStorage.getItem('benetfico-'+k);
+                if(v==='true') document.documentElement.setAttribute('data-'+k,'true');
+            });
+        })();
+    </script>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+{# ── NAVBAR ──────────────────────────────────────────────── #}
+<nav class="benetfico-nav">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-between">
+            <a href="{{ path('app_index') }}" class="d-flex align-items-center text-decoration-none me-3">
+                <img src="{{ asset('img/Crop_Logo_completo.svg') }}" width="140" height="46"
+                     aria-label="Logo benéfico"
+                     alt="Logo de la pagina benéfico con la palabra benéfico escrita en azul y verde">
+            </a>
+
+            <ul role="list" class="nav col-auto me-auto mb-0 d-none d-lg-flex">
+                <li><a href="{{ path('app_index') }}" class="nav-link">Inicio</a></li>
+                <li><a href="{{ path('app_mostrar_proyecto') }}" class="nav-link">Proyectos</a></li>
+                {% if app.user %}
+                    <li><a href="{{ path('app_solicitar_permisos') }}" class="nav-link">Solicitar permisos</a></li>
+                {% endif %}
+            </ul>
+
+            {% if app.user %}
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle nav-link"
+                       data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="d-none d-sm-inline">{{ app.user.email }}</span>
+                    </a>
+                    <ul role="list" class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ path('app_editar_usuario_id', {'id': app.user.id}) }}">
+                            <i class="fas fa-user-edit me-2"></i>Editar perfil</a></li>
+                        {% if is_granted('ROLE_SUPER_ADMIN') %}
+                            <li><a class="dropdown-item" href="{{ path('admin') }}">
+                                <i class="fas fa-cog me-2"></i>Admin</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_usuarios') }}">
+                                <i class="fas fa-users me-2"></i>Administrar usuarios</a></li>
+                        {% endif %}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li><a class="dropdown-item" href="{{ path('app_mostrar_mis_proyectos') }}">
+                                <i class="fas fa-folder-open me-2"></i>Mis proyectos</a></li>
+                            <li><a class="dropdown-item" href="{{ path('app_crear_proyecto') }}">
+                                <i class="fas fa-plus-circle me-2"></i>Crear proyecto</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('app_logout') }}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión</a></li>
+                    </ul>
+                </div>
+            {% else %}
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_login') }}" class="btn btn-login">Iniciar sesión</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-register">Registrarse</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{# ── MAIN CONTENT ────────────────────────────────────────── #}
+<main class="container py-3 flex-grow-1">
+    {% block body %}{% endblock %}
+</main>
+
+{# ── FOOTER (sticks to bottom) ───────────────────────────── #}
+<footer class="benetfico-footer mt-auto">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <span class="footer-brand">Benetfico</span>
+                <span class="ms-3 small">© {{ "now"|date("Y") }} Todos los derechos reservados</span>
+            </div>
+            <div class="footer-social">
+                <a href="https://www.facebook.com/carlos.ibanezlucena" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" aria-label="Google"><i class="fa-brands fa-google"></i></a>
+                <a href="https://github.com/Carlosibnz97" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+{# ── READING RULER (follows cursor) ─────────────────────── #}
+<div class="reading-ruler" id="readingRuler" aria-hidden="true"></div>
+
+{# ── ACCESSIBILITY PANEL ────────────────────────────────── #}
+<button class="a11y-fab" id="a11yFab" aria-label="Abrir panel de accesibilidad" aria-expanded="false" title="Accesibilidad (Alt+A)"
+        onclick="var p=document.getElementById('a11yPanel');if(p){var o=p.classList.toggle('open');this.setAttribute('aria-expanded',o)}">
+    ♿
+</button>
+
+<div class="a11y-panel" id="a11yPanel" role="dialog" aria-label="Panel de accesibilidad">
+    <h3>♿ Accesibilidad</h3>
+
+    {# Themes #}
+    <div class="a11y-section">
+        <div class="a11y-section-title">Tema de color</div>
+        <div class="a11y-themes" role="radiogroup" aria-label="Seleccionar tema">
+            <button class="a11y-theme-btn active" data-theme="light" aria-label="Tema claro">🌿 Claro</button>
+            <button class="a11y-theme-btn" data-theme="dark" aria-label="Tema oscuro">🌙 Oscuro</button>
+            <button class="a11y-theme-btn" data-theme="high-contrast" aria-label="Alto contraste">🔲 Contraste</button>
+            <button class="a11y-theme-btn" data-theme="deuteranopia" aria-label="Deuteranopía">🟠 Deuter.</button>
+            <button class="a11y-theme-btn" data-theme="protanopia" aria-label="Protanopía">🔵 Protan.</button>
+            <button class="a11y-theme-btn" data-theme="tritanopia" aria-label="Tritanopía">🟡 Tritan.</button>
+        </div>
+    </div>
+
+    {# Font size #}
+    <div class="a11y-section">
+        <div class="a11y-section-title">Tamaño de fuente</div>
+        <div class="a11y-slider-container">
+            <span style="font-size:.75rem">A</span>
+            <input type="range" class="a11y-slider" id="a11yFontSize" min="80" max="150" value="100"
+                   aria-label="Tamaño de fuente" step="5">
+            <span style="font-size:1.1rem;font-weight:700">A</span>
+            <span class="a11y-slider-value" id="a11yFontValue">100%</span>
+        </div>
+    </div>
+
+    {# Toggles #}
+    <div class="a11y-section">
+        <div class="a11y-section-title">Herramientas</div>
+
+        <div class="a11y-toggle">
+            <span class="a11y-toggle-label">📖 Fuente para dislexia</span>
+            <label class="a11y-switch">
+                <input type="checkbox" id="a11yDyslexic" aria-label="Activar fuente para dislexia">
+                <span class="a11y-switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="a11y-toggle">
+            <span class="a11y-toggle-label">🚫 Reducir movimiento</span>
+            <label class="a11y-switch">
+                <input type="checkbox" id="a11yReduceMotion" aria-label="Reducir movimiento">
+                <span class="a11y-switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="a11y-toggle">
+            <span class="a11y-toggle-label">📏 Regla de lectura</span>
+            <label class="a11y-switch">
+                <input type="checkbox" id="a11yReadingRuler" aria-label="Activar regla de lectura">
+                <span class="a11y-switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="a11y-toggle">
+            <span class="a11y-toggle-label">🔗 Resaltar enlaces</span>
+            <label class="a11y-switch">
+                <input type="checkbox" id="a11yHighlightLinks" aria-label="Resaltar enlaces">
+                <span class="a11y-switch-slider"></span>
+            </label>
+        </div>
+
+        <div class="a11y-toggle">
+            <span class="a11y-toggle-label">👁️ Modo lectura</span>
+            <label class="a11y-switch">
+                <input type="checkbox" id="a11yReadingMode" aria-label="Activar modo lectura">
+                <span class="a11y-switch-slider"></span>
+            </label>
+        </div>
+    </div>
+
+    {# Keyboard shortcuts #}
+    <div class="a11y-shortcuts">
+        <strong>Atajos de teclado:</strong><br>
+        <kbd>Alt</kbd>+<kbd>A</kbd> Panel &nbsp;
+        <kbd>Alt</kbd>+<kbd>1-6</kbd> Temas &nbsp;
+        <kbd>Alt</kbd>+<kbd>R</kbd> Regla &nbsp;
+        <kbd>Alt</kbd>+<kbd>D</kbd> Dislexia
+    </div>
+</div>
+
+{# ── SCRIPTS AT END OF BODY ─────────────────────────────── #}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuZB+EYdgRZgiwxhTBTkF7CXvN"
+        crossorigin="anonymous"></script>
+
+{% block javascripts %}
+    {{ encore_entry_script_tags('app') }}
+{% endblock %}
+
+</body>
+</html>
